@@ -381,7 +381,30 @@
 .gc-in { color: var(--accent); } .gc-out { color: var(--term-text); } .gc-err { color: var(--term-error); }
 .gc-line { white-space: pre-wrap; }
 .git-input { width: 100%; font-family: var(--font-mono); }
+.git-guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-4); }
+.git-guide-card { gap: var(--space-3); }
+.git-command-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.git-command-row {
+  display: grid; grid-template-columns: minmax(180px, .85fr) 1.15fr; gap: var(--space-3);
+  align-items: start; padding: var(--space-2) 0; border-bottom: 1px solid var(--border);
+}
+.git-command-row:last-child { border-bottom: none; }
+.git-command-row code { color: var(--accent); white-space: normal; overflow-wrap: anywhere; }
+.git-flow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
+.git-flow-step {
+  display: flex; gap: var(--space-3); align-items: flex-start;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: var(--space-3);
+}
+.git-flow-step code { display: block; margin-top: 4px; color: var(--accent); font-size: .82rem; overflow-wrap: anywhere; }
+.git-glossary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }
+.git-glossary-term {
+  display: flex; flex-direction: column; gap: 3px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: var(--space-3);
+}
 @media (max-width: 920px) { .git-layout { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { .git-command-row { grid-template-columns: 1fr; gap: 4px; } }
 
 /* ---------- Node ---------- */
 .concept-name { color: var(--accent); font-size: 1.1rem; font-weight: 700; }

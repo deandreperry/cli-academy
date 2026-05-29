@@ -30,7 +30,7 @@ python3 -m http.server 4173
 | **Filesystem Explorer** | Split view — a folder tree that updates live as you type commands. |
 | **Guided Missions** | Multi-step real-world challenges with automatic validation, progressive hints, and adaptive review recommendations. |
 | **Command Battles** | Timed speed/efficiency/debugging challenges with XP and scoring. |
-| **Git Academy** | A Git model + visual commit/branch/merge graph driven by real commands. |
+| **Git Academy** | A Git cheat-sheet guide + visual simulator for config, clone/init, add/commit, branches, remotes, sync, clearing, reset and recovery. |
 | **Node.js Academy** | node/npm/npx explained, annotated `package.json`, simulated npm console. |
 | **Command Reference** | Searchable database with syntax, examples, platform variants and pitfalls. |
 | **Terminology** | Searchable glossary with definitions, examples and visuals. |
