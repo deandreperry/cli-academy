@@ -26,9 +26,9 @@ python3 -m http.server 4173
 | **Onboarding** | Pick your OS + learner profile; commands adapt across the whole app. |
 | **Learning Roadmap** | 12 modules across Beginner → Intermediate → Advanced → Professional. |
 | **Lessons** | Mixed content: explanations, platform-aware command demos, live "try it" terminals, and inline quizzes. |
-| **Terminal Simulator** | A real command interpreter over a virtual filesystem (`cd`, `ls`, `mkdir`, `touch`, `rm`, `cp`, `mv`, `cat`, `tree`, `echo >`, `&&`, history, Tab-completion). |
+| **Terminal Simulator** | A real command interpreter over a virtual filesystem (`cd`, `ls -la`, `mkdir`, `touch`, `rm`, `cp`, `mv`, `cat`, `grep`, `chmod`, `git`, pipes, redirection, `&&`, history, Tab-completion). |
 | **Filesystem Explorer** | Split view — a folder tree that updates live as you type commands. |
-| **Guided Missions** | Multi-step real-world challenges with automatic validation and hints. |
+| **Guided Missions** | Multi-step real-world challenges with automatic validation, progressive hints, and adaptive review recommendations. |
 | **Command Battles** | Timed speed/efficiency/debugging challenges with XP and scoring. |
 | **Git Academy** | A Git model + visual commit/branch/merge graph driven by real commands. |
 | **Node.js Academy** | node/npm/npx explained, annotated `package.json`, simulated npm console. |
@@ -37,11 +37,11 @@ python3 -m http.server 4173
 | **Troubleshooting Lab** | Diagnose & fix realistic errors (command not found, permission denied, EADDRINUSE, merge conflicts…). |
 | **Shortcut Academy** | Learn + live-practice keyboard shortcuts (terminal, VS Code, Git). |
 | **Developer Workflows** | Step-by-step real workflows for each platform. |
-| **Progress & Badges** | XP, levels, streaks, completion tracking, achievements. |
+| **Progress & Badges** | XP, levels, streaks, completion tracking, achievements, import/export, and downloadable progress cards. |
 | **Certification** | 50-question assessment + practical exercise + printable certificate. |
 | **Global Search** | ⌘K / Ctrl-K palette across everything. |
 
-Plus: 5 themes (Dark, Light, Developer, Terminal Green, Terminal Amber), full keyboard
+Plus: offline PWA install support, 5 themes (Dark, Light, Developer, Terminal Green, Terminal Amber), full keyboard
 navigation, screen-reader live regions, reduced-motion & high-contrast support, and a
 responsive desktop-first layout.
 
@@ -64,6 +64,7 @@ js/
     router.js      # hash router
     filesystem.js  # virtual filesystem
     shell.js       # command interpreter (POSIX + cmd + PowerShell aliases)
+    adaptive.js    # local mistake tracking + review recommendations
     search.js      # global search index
     gamify.js      # XP + badge side-effects
   components/

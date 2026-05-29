@@ -3,8 +3,9 @@
 // blinking cursor, and emits an event after each command so hosts (missions,
 // lessons, explorer) can react to filesystem changes.
 
-import { el, escapeHtml } from '../core/dom.js';
+import { el, announce } from '../core/dom.js';
 import { Shell } from '../core/shell.js';
+import { store } from '../core/store.js';
 
 export class TerminalWidget {
   /**
@@ -26,6 +27,7 @@ export class TerminalWidget {
 
   build() {
     this.output = el('div', { class: 'term-output', role: 'log', 'aria-live': 'polite', 'aria-label': 'Terminal output' });
+    this.assist = el('div', { class: 'sr-only', 'aria-live': 'polite' });
     this.promptEl = el('span', { class: 'term-prompt' }, this.shell.prompt());
     this.input = el('input', {
       class: 'term-input',
@@ -43,7 +45,7 @@ export class TerminalWidget {
         el('span', { class: 'term-dot red' }), el('span', { class: 'term-dot yellow' }), el('span', { class: 'term-dot green' }),
         el('span', { class: 'term-title' }, this.opts.title || 'cli-academy — zsh'),
       ]),
-      el('div', { class: 'term-body' }, [this.output, this.inputLine]),
+      el('div', { class: 'term-body' }, [this.output, this.inputLine, this.assist]),
     ]);
 
     this.el.addEventListener('click', () => this.input.focus());
@@ -90,6 +92,11 @@ export class TerminalWidget {
       this.echoInput();
       this.input.value = '';
       this.syncCursor();
+    } else if (e.key === 'Escape') {
+      this.input.value = '';
+      this.histIndex = -1;
+      this.syncCursor();
+      this.assist.textContent = 'Command line cleared';
     }
   }
 
@@ -124,10 +131,12 @@ export class TerminalWidget {
       const before = this.input.value.slice(0, this.input.value.length - replace.length);
       this.input.value = before + matches[0];
       this.syncCursor();
+      this.assist.textContent = `Completed ${matches[0]}`;
     } else {
       // Show options and complete the common prefix.
       this.printPromptLine(this.input.value);
       this.printLine(matches.join('   '), 'muted');
+      this.assist.textContent = `${matches.length} completions available`;
       const common = commonPrefix(matches);
       if (common.length > replace.length) {
         const before = this.input.value.slice(0, this.input.value.length - replace.length);
@@ -146,6 +155,14 @@ export class TerminalWidget {
     this.syncCursor();
 
     const result = this.shell.run(value);
+    if (value.trim()) store.rememberCommand(value);
+    if (result.mistake && this.opts.trackMistakes !== false) {
+      store.recordMistake(result.mistake.category, {
+        command: value,
+        message: result.mistake.message,
+        context: this.opts.title || 'terminal',
+      });
+    }
     if (result.cleared) {
       this.output.replaceChildren();
     } else {
@@ -153,6 +170,7 @@ export class TerminalWidget {
     }
     this.promptEl.textContent = this.shell.prompt();
     this.scrollDown();
+    if (result.lines?.some((line) => line.type === 'error')) announce('Terminal command returned an error', true);
     if (this.opts.onCommand) this.opts.onCommand(value, this.shell);
     this.el.dispatchEvent(new CustomEvent('command', { detail: { line: value, shell: this.shell } }));
   }

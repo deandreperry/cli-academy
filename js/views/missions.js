@@ -8,9 +8,30 @@ import { TerminalWidget } from '../components/terminal.js';
 import { missions, getMission } from '../../data/missions.js';
 import { checkBadges } from '../core/gamify.js';
 import { defaultSeed } from '../core/filesystem.js';
+import { getReviewRecommendations } from '../core/adaptive.js';
 
 export function renderMissions(navigate) {
   const s = store.get();
+  const reviews = getReviewRecommendations(s, 2);
+  const reviewPanel = reviews.length > 0 && card([
+    el('div', { class: 'split-between wrap' }, [
+      el('div', {}, [
+        el('h3', {}, 'Recommended next'),
+        el('p', { class: 'muted small' }, reviews[0].area.count
+          ? `${reviews[0].area.label} has shown up ${reviews[0].area.count} time${reviews[0].area.count === 1 ? '' : 's'} in practice.`
+          : 'Start here if you want a guided next step.'),
+      ]),
+      button(reviews[0].replay ? 'Replay review mission' : 'Start recommended mission', () => navigate(`/mission/${reviews[0].mission.id}`), { variant: 'primary' }),
+    ]),
+    el('div', { class: 'review-list compact' }, reviews.map(({ area, mission }) =>
+      el('button', { class: 'review-row', onclick: () => navigate(`/mission/${mission.id}`) }, [
+        el('span', { class: 'review-area' }, area.label),
+        el('span', { class: 'review-title' }, `${mission.icon} ${mission.title}`),
+        el('span', { class: 'muted small' }, area.tip),
+      ])
+    )),
+  ], { class: 'review-card' });
+
   const list = el('div', { class: 'mission-grid' }, missions.map((m) => {
     const done = s.completedMissions.includes(m.id);
     return card([
@@ -25,7 +46,10 @@ export function renderMissions(navigate) {
     ], { class: 'mission-card' });
   }));
 
-  return page('Guided Missions', 'Real-world challenges. Each step is checked automatically — get hints whenever you’re stuck.', [list]);
+  return page('Guided Missions', 'Real-world challenges. Each step is checked automatically — get progressive hints whenever you’re stuck.', [
+    reviewPanel,
+    list,
+  ]);
 }
 
 export function renderMissionRunner(navigate, params) {
@@ -42,12 +66,7 @@ export function renderMissionRunner(navigate, params) {
       el('span', { class: 'step-num', 'aria-hidden': 'true' }, String(i + 1)),
       el('div', { class: 'step-body' }, [
         el('div', { class: 'step-instruction', html: step.instruction }),
-        el('button', { class: 'hint-toggle', type: 'button', onclick: (e) => {
-          const h = e.currentTarget.nextElementSibling;
-          h.hidden = !h.hidden;
-          e.currentTarget.textContent = h.hidden ? 'Show hint' : 'Hide hint';
-        } }, 'Show hint'),
-        el('div', { class: 'step-hint', hidden: true }, [el('code', {}, step.hint)]),
+        progressiveHint(step, `mission:${m.id}:${step.id}`),
       ]),
     ]);
     stepEls.push(li);
@@ -94,4 +113,36 @@ export function renderMissionRunner(navigate, params) {
       el('div', { class: 'mission-term' }, [term.el, el('p', { class: 'muted small' }, 'Run the commands here. Steps check off automatically.')]),
     ]),
   ]);
+}
+
+function progressiveHint(step, contextId) {
+  const hints = normalizeHints(step.hint);
+  const labels = ['Concept hint', 'Command shape', 'Exact command'];
+  let shown = 0;
+  const hintText = el('div', { class: 'step-hint-text', hidden: true });
+  const btn = el('button', {
+    class: 'hint-toggle',
+    type: 'button',
+    onclick: () => {
+      shown = Math.min(shown + 1, hints.length);
+      const idx = shown - 1;
+      store.recordHint(contextId, shown);
+      hintText.hidden = false;
+      hintText.replaceChildren(
+        el('span', { class: 'hint-label' }, labels[idx] || 'Hint'),
+        el('code', {}, hints[idx])
+      );
+      btn.textContent = shown >= hints.length ? 'Show exact hint again' : `Show hint ${shown + 1}`;
+    },
+  }, 'Show hint 1');
+  return el('div', { class: 'step-hint' }, [btn, hintText]);
+}
+
+function normalizeHints(hint) {
+  if (Array.isArray(hint)) return hint;
+  return [
+    'Think about the command category first.',
+    'Use the command with the needed path or file name.',
+    hint || 'Try the smallest command that completes the step.',
+  ];
 }

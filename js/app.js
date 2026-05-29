@@ -69,6 +69,7 @@ function navigate(path) { router.navigate(path); }
 
 function boot() {
   applyPrefs();
+  registerServiceWorker();
   const root = qs('#app');
 
   if (!store.get().onboarded) {
@@ -190,3 +191,10 @@ function registerRoutes() {
 // React to OS changes elsewhere by keeping the select in sync is handled on
 // re-render; we just re-resolve nothing here. Boot the app.
 window.addEventListener('DOMContentLoaded', boot);
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('./sw.js').catch((err) => {
+    console.warn('Service worker registration failed', err);
+  });
+}

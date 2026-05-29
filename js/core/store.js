@@ -5,7 +5,7 @@
 const STORAGE_KEY = 'cli-academy:v1';
 
 const DEFAULT_STATE = {
-  version: 1,
+  version: 2,
   onboarded: false,
   os: 'mac', // 'mac' | 'windows' | 'linux'
   userType: 'beginner',
@@ -24,6 +24,14 @@ const DEFAULT_STATE = {
   badges: [],             // badge ids
   certification: null,    // { score, date, name }
   battleHighScores: {},   // battleId -> best
+  learning: {
+    mistakes: {},          // category -> { count, lastSeen, examples[] }
+    history: [],           // recent mistake events
+    hints: {},             // contextId -> { count, deepest, lastUsed }
+    shellHistory: [],      // cross-session command recall
+    exports: 0,
+    imports: 0,
+  },
   lastSeen: null,
 };
 
@@ -51,9 +59,8 @@ const adapter = {
 class Store {
   constructor() {
     const saved = adapter.load();
-    this.state = { ...structuredClone(DEFAULT_STATE), ...(saved || {}) };
+    this.state = normalizeState(saved);
     // Ensure nested defaults exist after a partial load / version bump.
-    this.state.streak = { ...DEFAULT_STATE.streak, ...(this.state.streak || {}) };
     this.listeners = new Set();
     this.touchStreak();
   }
@@ -162,6 +169,68 @@ class Store {
     return score > best;
   }
 
+  recordMistake(category, detail = {}) {
+    if (!category) return;
+    const now = new Date().toISOString();
+    const current = this.state.learning.mistakes[category] || { count: 0, lastSeen: null, examples: [] };
+    const example = {
+      command: detail.command || '',
+      message: detail.message || '',
+      context: detail.context || '',
+      date: now,
+    };
+    current.count += 1;
+    current.lastSeen = now;
+    current.examples = [example, ...(current.examples || [])].slice(0, 5);
+    this.state.learning.mistakes[category] = current;
+    this.state.learning.history = [{ category, ...example }, ...this.state.learning.history].slice(0, 80);
+    this.persist();
+  }
+
+  recordHint(contextId, level = 1) {
+    if (!contextId) return;
+    const now = new Date().toISOString();
+    const current = this.state.learning.hints[contextId] || { count: 0, deepest: 0, lastUsed: null };
+    current.count += 1;
+    current.deepest = Math.max(current.deepest || 0, level);
+    current.lastUsed = now;
+    this.state.learning.hints[contextId] = current;
+    this.persist();
+  }
+
+  rememberCommand(command) {
+    const line = String(command || '').trim();
+    if (!line) return;
+    const history = this.state.learning.shellHistory.filter((item) => item !== line);
+    history.push(line);
+    this.state.learning.shellHistory = history.slice(-60);
+    this.persist();
+  }
+
+  exportProgress() {
+    this.state.learning.exports += 1;
+    this.persist();
+    return JSON.stringify({
+      app: 'CLI Academy',
+      exportedAt: new Date().toISOString(),
+      state: this.state,
+    }, null, 2);
+  }
+
+  importProgress(payload) {
+    const parsed = typeof payload === 'string' ? JSON.parse(payload) : payload;
+    const incoming = parsed?.state || parsed;
+    if (!incoming || typeof incoming !== 'object') {
+      throw new Error('This file does not look like CLI Academy progress data.');
+    }
+    const next = normalizeState(incoming);
+    next.learning.imports = (next.learning.imports || 0) + 1;
+    this.state = next;
+    this.touchStreak();
+    this.persist();
+    return true;
+  }
+
   /** Update daily streak based on calendar days. */
   touchStreak() {
     const today = new Date().toDateString();
@@ -177,9 +246,29 @@ class Store {
   }
 
   reset() {
-    this.state = structuredClone(DEFAULT_STATE);
+    this.state = normalizeState(null);
     this.persist();
   }
+}
+
+function normalizeState(saved) {
+  const base = structuredClone(DEFAULT_STATE);
+  const state = { ...base, ...(saved || {}) };
+  state.version = DEFAULT_STATE.version;
+  state.streak = { ...base.streak, ...(state.streak || {}) };
+  state.quizScores = { ...base.quizScores, ...(state.quizScores || {}) };
+  state.battleHighScores = { ...base.battleHighScores, ...(state.battleHighScores || {}) };
+  state.learning = { ...base.learning, ...(state.learning || {}) };
+  state.learning.mistakes = { ...base.learning.mistakes, ...(state.learning.mistakes || {}) };
+  state.learning.hints = { ...base.learning.hints, ...(state.learning.hints || {}) };
+  state.learning.history = Array.isArray(state.learning.history) ? state.learning.history : [];
+  state.learning.shellHistory = Array.isArray(state.learning.shellHistory) ? state.learning.shellHistory : [];
+
+  for (const key of ['completedLessons', 'completedMissions', 'completedModules', 'shortcutsMastered', 'errorsSolved', 'badges']) {
+    state[key] = Array.isArray(state[key]) ? state[key] : [];
+  }
+
+  return state;
 }
 
 // Level thresholds — cumulative XP needed. Exposed for progress bars.

@@ -89,6 +89,7 @@
 .page-title { font-size: clamp(1.7rem, 3vw, 2.4rem); }
 .page-sub { color: var(--text-dim); font-size: 1.05rem; max-width: 70ch; }
 .section-heading { margin-top: var(--space-3); }
+.section-heading.compact { margin-top: 0; }
 .breadcrumb { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; font-size: .9rem; }
 
 /* ---------- Onboarding ---------- */

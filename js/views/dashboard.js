@@ -6,6 +6,7 @@ import { store, levelFromXp } from '../core/store.js';
 import { page, card, statTile, progressBar, button } from '../components/ui.js';
 import { modules, allLessons } from '../../data/modules.js';
 import { badges } from '../../data/badges.js';
+import { getReviewRecommendations, getWeakAreas } from '../core/adaptive.js';
 
 const SECTIONS = [
   { route: '/roadmap', icon: '🗺️', title: 'Learning Roadmap', desc: '12 modules from zero to pro.' },
@@ -68,9 +69,31 @@ export function renderDashboard(navigate) {
     ])
   ));
 
+  const weakAreas = getWeakAreas(s, 3);
+  const recommendations = getReviewRecommendations(s, 3);
+  const reviewQueue = card([
+    el('div', { class: 'split-between wrap' }, [
+      el('div', {}, [
+        el('h2', { class: 'section-heading compact' }, 'Review queue'),
+        el('p', { class: 'muted small' }, weakAreas.length
+          ? 'Based on recent terminal mistakes and hint usage on this device.'
+          : 'A short practice path will appear here as you use the simulator.'),
+      ]),
+      button('Open missions', () => navigate('/missions')),
+    ]),
+    el('div', { class: 'review-list' }, recommendations.map(({ area, mission, replay }) =>
+      el('button', { class: 'review-row', onclick: () => navigate(`/mission/${mission.id}`) }, [
+        el('span', { class: 'review-area' }, area.label),
+        el('span', { class: 'review-title' }, `${mission.icon} ${mission.title}`),
+        el('span', { class: 'muted small' }, replay ? 'Replay for fluency' : area.tip),
+      ])
+    )),
+  ], { class: 'review-card' });
+
   return page(null, null, [
     hero,
     stats,
+    reviewQueue,
     el('h2', { class: 'section-heading' }, 'Explore'),
     grid,
   ]);

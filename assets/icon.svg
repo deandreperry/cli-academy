@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CLI Academy icon">
+  <rect width="512" height="512" rx="96" fill="#0b0e14"/>
+  <rect x="64" y="96" width="384" height="320" rx="28" fill="#161b27" stroke="#36405a" stroke-width="12"/>
+  <circle cx="104" cy="132" r="10" fill="#ff5f57"/>
+  <circle cx="136" cy="132" r="10" fill="#febc2e"/>
+  <circle cx="168" cy="132" r="10" fill="#28c840"/>
+  <path d="M126 238l70 54-70 54" fill="none" stroke="#7c9cff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M244 348h126" fill="none" stroke="#34d399" stroke-width="34" stroke-linecap="round"/>
+</svg>
