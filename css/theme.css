@@ -1,0 +1,179 @@
+/* theme.css — design tokens and the five themes. Themes are selected via the
+   [data-theme] attribute on <html>. All component CSS reads these variables. */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px;
+
+  --sidebar-w: 248px;
+  --maxw: 1100px;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.18);
+  --shadow: 0 8px 24px rgba(0,0,0,.22);
+  --shadow-lg: 0 24px 60px rgba(0,0,0,.35);
+
+  --transition: 160ms cubic-bezier(.4,0,.2,1);
+}
+
+/* ---------- Dark (default) ---------- */
+[data-theme="dark"] {
+  --bg: #0b0e14;
+  --bg-elev: #11151f;
+  --surface: #161b27;
+  --surface-2: #1c2332;
+  --border: #262d3d;
+  --border-strong: #36405a;
+  --text: #e7ecf5;
+  --text-dim: #9aa6bd;
+  --text-faint: #6b768e;
+  --accent: #7c9cff;
+  --accent-2: #a78bfa;
+  --accent-contrast: #0b0e14;
+  --success: #34d399;
+  --warning: #f59e0b;
+  --danger: #f87171;
+  --term-bg: #0a0d13;
+  --term-text: #d6e2f0;
+  --term-dir: #7cc7ff;
+  --term-file: #d6e2f0;
+  --term-error: #ff8585;
+  --term-muted: #6b768e;
+  --code-bg: #0a0d13;
+  --glow: rgba(124,156,255,.12);
+}
+
+/* ---------- Light ---------- */
+[data-theme="light"] {
+  --bg: #f4f6fb;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f3f9;
+  --border: #e2e7f0;
+  --border-strong: #cdd5e3;
+  --text: #1a2030;
+  --text-dim: #5a6478;
+  --text-faint: #8d97aa;
+  --accent: #4f6bed;
+  --accent-2: #8b5cf6;
+  --accent-contrast: #ffffff;
+  --success: #0f9d6b;
+  --warning: #c2740a;
+  --danger: #dc2626;
+  --term-bg: #1a1f2b;
+  --term-text: #e3e9f2;
+  --term-dir: #7cc7ff;
+  --term-file: #e3e9f2;
+  --term-error: #ff8585;
+  --term-muted: #98a3b8;
+  --code-bg: #1a1f2b;
+  --glow: rgba(79,107,237,.10);
+}
+
+/* ---------- Developer (deep blue / teal) ---------- */
+[data-theme="developer"] {
+  --bg: #0d1117;
+  --bg-elev: #11161d;
+  --surface: #161c24;
+  --surface-2: #1d242e;
+  --border: #21262d;
+  --border-strong: #30363d;
+  --text: #c9d1d9;
+  --text-dim: #8b949e;
+  --text-faint: #6e7681;
+  --accent: #2dd4bf;
+  --accent-2: #38bdf8;
+  --accent-contrast: #06231f;
+  --success: #3fb950;
+  --warning: #d29922;
+  --danger: #f85149;
+  --term-bg: #010409;
+  --term-text: #c9d1d9;
+  --term-dir: #58a6ff;
+  --term-file: #c9d1d9;
+  --term-error: #ff7b72;
+  --term-muted: #6e7681;
+  --code-bg: #010409;
+  --glow: rgba(45,212,191,.12);
+}
+
+/* ---------- Terminal Green ---------- */
+[data-theme="green"] {
+  --bg: #001100;
+  --bg-elev: #021a02;
+  --surface: #042204;
+  --surface-2: #063006;
+  --border: #0a3d0a;
+  --border-strong: #0f5c0f;
+  --text: #4dff4d;
+  --text-dim: #2fb82f;
+  --text-faint: #1e8a1e;
+  --accent: #7dff7d;
+  --accent-2: #b6ff6e;
+  --accent-contrast: #001100;
+  --success: #7dff7d;
+  --warning: #d4ff4d;
+  --danger: #ff5d5d;
+  --term-bg: #000a00;
+  --term-text: #4dff4d;
+  --term-dir: #b6ff6e;
+  --term-file: #4dff4d;
+  --term-error: #ff6b6b;
+  --term-muted: #1e8a1e;
+  --code-bg: #000a00;
+  --glow: rgba(77,255,77,.14);
+  --font-sans: var(--font-mono);
+}
+
+/* ---------- Terminal Amber ---------- */
+[data-theme="amber"] {
+  --bg: #1a0e00;
+  --bg-elev: #221300;
+  --surface: #2a1800;
+  --surface-2: #341e00;
+  --border: #4a2c00;
+  --border-strong: #6b4000;
+  --text: #ffb84d;
+  --text-dim: #cc902f;
+  --text-faint: #99691e;
+  --accent: #ffcc66;
+  --accent-2: #ffe08a;
+  --accent-contrast: #1a0e00;
+  --success: #b6ff6e;
+  --warning: #ffcc66;
+  --danger: #ff7a5d;
+  --term-bg: #120900;
+  --term-text: #ffb84d;
+  --term-dir: #ffe08a;
+  --term-file: #ffb84d;
+  --term-error: #ff7a5d;
+  --term-muted: #99691e;
+  --code-bg: #120900;
+  --glow: rgba(255,184,77,.14);
+  --font-sans: var(--font-mono);
+}
+
+/* High contrast strengthens borders and text. */
+.high-contrast {
+  --border: var(--border-strong);
+  --text-dim: var(--text);
+  --text-faint: var(--text-dim);
+}
+.high-contrast * { outline-offset: 2px; }
+
+/* Reduced motion kills transitions and animations. */
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
